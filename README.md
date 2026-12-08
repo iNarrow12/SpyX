@@ -4,7 +4,7 @@
 
 </div>
 
-**Private one-to-one realtime camera streaming in the browser — one authenticated host, one trusted viewer, media peer-to-peer.**
+**Private, one-to-one, real-time camera streaming in the browser—one authenticated host, one trusted viewer, peer-to-peer media. Used as a medium to cheat on exams**
 
 <div align="center">
 
