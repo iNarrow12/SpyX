@@ -1,6 +1,6 @@
 <div align="center">
 
-<!-- TODO: add header image here (e.g. src/logo.png) -->
+<img src="src/logo.jpeg" alt="SPYX logo" width="720">
 
 </div>
 
@@ -217,6 +217,7 @@ SPYX/
 ├── postman/
 │   └── api-collection.json     # Emulator API requests (Postman/Thunder Client)
 ├── src/
+│   ├── logo.jpeg               # Project logo / banner (README header)
 │   ├── demo.gif                # Animated demo preview (from Video.mp4)
 │   └── Video.mp4               # Demo video
 ├── tests/
