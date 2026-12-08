@@ -1,6 +1,6 @@
 <div align="center">
 
-![SPYX header](src/hero.png)
+[![Watch the SPYX demo](src/video-poster.jpg)](src/Video.mp4)
 
 </div>
 
@@ -39,13 +39,13 @@ SPYX is a static web app for sharing a live camera stream with a single viewer. 
 
 ## Screenshots
 
-The room concept SPYX is built around:
+Studio view before going live (frame from the demo video):
 
-<img src="src/hero.png" alt="SPYX video room concept" width="720">
+<img src="src/video-poster.jpg" alt="SPYX Studio view" width="720">
 
-Demo video (local file, click to play):
+Demo video (local file — click the poster to play):
 
-<a href="src/Video.mp4"><img src="src/hero.png" alt="Watch the SPYX demo video" width="720"></a>
+<a href="src/Video.mp4"><img src="src/video-poster.jpg" alt="Watch the SPYX demo video" width="720"></a>
 
 ---
 
@@ -193,7 +193,7 @@ SPYX/
 ├── postman/
 │   └── api-collection.json     # Emulator API requests (Postman/Thunder Client)
 ├── src/
-│   ├── hero.png                # README header image
+│   ├── video-poster.jpg        # Demo video poster frame (README header)
 │   └── Video.mp4               # Demo video
 ├── tests/
 │   └── stream-directory-rules.js
