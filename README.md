@@ -4,8 +4,6 @@
 
 </div>
 
-**Private, one-to-one, real-time camera streaming in the browser—one authenticated host, one trusted viewer, peer-to-peer media. Used as a medium to cheat on exams, cheat in exams**
-
 <div align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -15,7 +13,7 @@
 
 </div>
 
-SPYX is a static web app for sharing a live camera stream with a single viewer. The host may protect a stream with a password, the viewer can talk back with an optional microphone, and screenshots stay local in the browser. Firebase Authentication handles accounts and Firebase Realtime Database handles presence, the stream directory, and WebRTC signaling — there is no custom media server and no custom REST API.
+**Private, one-to-one, real-time camera streaming in the browser—one authenticated host, one trusted viewer, peer-to-peer media. Used as a medium to cheat on exams, cheat in exams**
 
 ---
 
