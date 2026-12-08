@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f3f6">
+    <title>Embed Viewer | SPYX</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+    <link rel="stylesheet" href="/ui/embed.css">
+  </head>
+  <body class="embed-body">
+    <main class="embed-shell">
+      <section class="embed-card">
+        <div id="auth-panel" class="embed-auth">
+          <p class="embed-muted">Sign in to view a stream. (This embed uses the same Firebase auth as the main app.)</p>
+          <p id="auth-environment-note" class="embed-muted"></p>
+          <form id="auth-form" class="auth-form">
+            <label for="username">Username or email</label>
+            <input id="username" type="text" autocomplete="username" minlength="3" maxlength="254" required>
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+            <div class="embed-row">
+              <button class="button button-primary" type="submit">Sign in</button>
+              <button id="create-account" class="button button-quiet" type="button">Create account</button>
+            </div>
+          </form>
+          <p id="auth-message" class="embed-status"></p>
+          <p id="secure-context-warning" class="embed-status error" hidden></p>
+          <p id="refresh-status" class="embed-status" hidden></p>
+          <button id="refresh-app" class="hidden" type="button"></button>
+        </div>
+
+        <div id="app-panel" hidden>
+          <div class="embed-row" style="justify-content:space-between; margin-bottom:10px;">
+            <div class="embed-muted">Signed in as <strong id="signed-in-as"></strong></div>
+            <button id="sign-out" class="button button-quiet" type="button">Sign out</button>
+          </div>
+
+          <div class="embed-top">
+            <label>Host UID / Streamer ID
+              <input id="host-id" type="text" autocomplete="off" spellcheck="false" placeholder="Paste host UID">
+            </label>
+            <label>Stream password (if needed)
+              <input id="session-password" type="password" autocomplete="off" maxlength="128" placeholder="Password">
+            </label>
+            <div class="embed-actions">
+              <button id="connect-btn" class="button button-primary" type="button">Connect</button>
+              <button id="disconnect-btn" class="button button-danger" type="button" hidden>Disconnect</button>
+              <button id="mic-btn" class="button button-quiet" type="button" hidden>Mute microphone</button>
+            </div>
+          </div>
+
+          <div class="embed-video-wrap">
+            <video id="remote-video" autoplay playsinline controls></video>
+          </div>
+          <p id="status" class="embed-status">Enter a host UID and connect.</p>
+          <p id="mic-status" class="embed-muted"></p>
+          <p class="embed-muted">Tip for embedding on another site: <code>&lt;iframe src="https://YOUR-APP/embed?host=HOST_UID" allow="microphone; autoplay; fullscreen"&gt;&lt;/iframe&gt;</code></p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/ui/embed.js"></script>
+  </body>
+</html>

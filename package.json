@@ -1,0 +1,12 @@
+{
+  "name": "spyx",
+  "private": true,
+  "scripts": {
+    "dev": "firebase emulators:start --only auth,database,hosting --import=.firebase/emulator-data --export-on-exit=.firebase/emulator-data",
+    "deploy": "firebase deploy --only hosting,database",
+    "test:rules": "firebase emulators:exec --project demo-stream-directory --only auth,database \"node tests/stream-directory-rules.js\""
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.38.1"
+  }
+}

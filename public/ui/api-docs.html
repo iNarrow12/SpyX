@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="bump-on">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#e8eaee">
+    <meta name="description" content="API documentation for SPYX (password protected).">
+    <title>API Docs | SPYX</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+    <link rel="stylesheet" href="/ui/swagger-ui.css">
+    <link rel="stylesheet" href="/ui/api-docs.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="/ui/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/ui/favicon-16x16.png">
+  </head>
+  <body class="room-page">
+    <main class="docs-shell">
+      <!-- Locked view -->
+      <section id="docs-lock" class="docs-lock-card" aria-label="Unlock API documentation">
+        <p class="docs-lock-kicker">SPYX</p>
+        <h1>API Docs</h1>
+        <p class="docs-lock-text">
+          This documentation is public to reach, but password protected to view.
+          Enter the docs password to continue.
+        </p>
+        <form id="docs-unlock-form" class="docs-unlock-form">
+          <label for="docs-password">Password</label>
+          <input id="docs-password" type="password" autocomplete="current-password" placeholder="Docs password" required>
+          <button class="button button-primary docs-unlock-button" type="submit">Unlock docs</button>
+        </form>
+        <p id="docs-unlock-error" class="docs-unlock-error" role="alert" hidden>Incorrect password. Try again.</p>
+      </section>
+
+      <!-- Docs view -->
+      <div id="docs-content" hidden>
+        <header class="docs-hero">
+          <div>
+            <h1>SPYX — API Docs</h1>
+            <p>
+              Interactive OpenAPI documentation (Swagger UI). Click
+              <strong>Authorize</strong>, paste an ID token from
+              <code>signInWithPassword</code>, then <strong>Try it out</strong> — pick the
+              local emulator server for any write requests. This project has no custom
+              REST server: the API is Firebase Auth, Realtime Database paths, and the
+              optional <code>/turn-credentials</code> endpoint.
+            </p>
+          </div>
+          <button id="docs-lock-button" class="button button-quiet" type="button">Lock</button>
+        </header>
+
+        <section class="docs-card swagger-card" aria-label="Swagger API documentation">
+          <div id="swagger-ui"></div>
+        </section>
+
+        <p class="docs-footer">
+          Spec: <code>/ui/openapi.yaml</code> · Swagger UI vendored locally
+          (<code>swagger-ui-LICENSE.txt</code>) · Maintained in
+          <code>public/ui/api-docs.html</code>.
+        </p>
+      </div>
+    </main>
+
+    <script defer src="/ui/swagger-ui-bundle.js"></script>
+    <script defer src="/ui/swagger-ui-standalone-preset.js"></script>
+    <script defer src="/ui/api-docs.js"></script>
+  </body>
+</html>

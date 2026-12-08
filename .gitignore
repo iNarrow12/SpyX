@@ -1,0 +1,13 @@
+node_modules/
+.firebase/
+.env
+.env.*
+!.env.example
+firebase-export-*/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.agents/
+skills-lock.json

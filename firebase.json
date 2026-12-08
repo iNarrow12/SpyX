@@ -1,0 +1,121 @@
+{
+  "database": {
+    "rules": "firebase/database.rules.json"
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/",
+        "destination": "/ui/index.html"
+      },
+      {
+        "source": "/index.html",
+        "destination": "/ui/index.html"
+      },
+      {
+        "source": "/viewer",
+        "destination": "/ui/viewer.html"
+      },
+      {
+        "source": "/viewer.html",
+        "destination": "/ui/viewer.html"
+      },
+      {
+        "source": "/embed",
+        "destination": "/ui/embed.html"
+      },
+      {
+        "source": "/embed.html",
+        "destination": "/ui/embed.html"
+      },
+      {
+        "source": "/api-docs",
+        "destination": "/ui/api-docs.html"
+      },
+      {
+        "source": "/api-docs.html",
+        "destination": "/ui/api-docs.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.googleapis.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://www.gstatic.com http://127.0.0.1:9099 http://127.0.0.1:9000 ws://127.0.0.1:9000 http://localhost:9099 http://localhost:9000 ws://localhost:9000; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'self'; object-src 'none'; form-action 'self'"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(self), microphone=(self), geolocation=()"
+          }
+        ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**/*.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**/*.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, max-age=0, must-revalidate"
+          }
+        ]
+      }
+    ]
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "database": {
+      "port": 9000
+    },
+    "hosting": {
+      "host": "0.0.0.0",
+      "port": 5000
+    },
+    "ui": {
+      "enabled": true
+    }
+  }
+}

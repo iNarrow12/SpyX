@@ -1,0 +1,385 @@
+openapi: 3.0.3
+info:
+  title: SPYX API
+  version: 1.0.0
+  description: >
+    This project has no custom REST server. This spec documents the API
+    surface the app actually uses: Firebase Identity Toolkit sign-in, the
+    Firebase Realtime Database REST paths for directory / presence / room
+    signaling, and the optional same-origin TURN credentials endpoint.
+    Media itself travels over direct WebRTC peer connections, not HTTP.
+
+    Database reads/writes require Firebase Auth (all Realtime Database
+    operations below need an ID token). Use the local emulator server for
+    any writes; against production, treat these as read-only examples.
+servers:
+  - url: https://YOUR_DATABASE_HOST.firebasedatabase.app
+    description: Production Realtime Database (your databaseURL host)
+  - url: http://127.0.0.1:9000
+    description: Local Realtime Database emulator (add the ns query parameter)
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: Auth
+    description: Firebase Authentication (Identity Toolkit)
+  - name: Database
+    description: Realtime Database directory, presence, and room signaling
+  - name: TURN
+    description: ICE server configuration for WebRTC
+paths:
+  /v1/accounts:signInWithPassword:
+    post:
+      tags: [Auth]
+      summary: Sign in with email and password
+      description: >
+        Returns an ID token for Realtime Database REST calls. The app's
+        username accounts are aliases: local user names are converted to
+        `<username>@accounts.example.com` before this
+        call (see public/ui/auth-ui.js). Use the emulator auth server
+        (127.0.0.1:9099) for local testing.
+      operationId: signInWithPassword
+      security: []
+      servers:
+        - url: https://identitytoolkit.googleapis.com
+          description: Production Identity Toolkit
+        - url: http://127.0.0.1:9099
+          description: Local Auth emulator
+      parameters:
+        - name: key
+          in: query
+          required: true
+          description: Web API key from public/firebase-config.js
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInRequest"
+      responses:
+        "200":
+          description: Signed in; copy idToken into the Authorize dialog (auth query parameter)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignInResponse"
+        "400":
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthError"
+  /streamDirectory.json:
+    get:
+      tags: [Database]
+      summary: List active streams
+      operationId: getStreamDirectory
+      parameters:
+        - $ref: "#/components/parameters/NamespaceParam"
+      responses:
+        "200":
+          description: Active streams by host UID (null when nobody is streaming)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: "#/components/schemas/StreamDirectoryEntry"
+                nullable: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+  /presence.json:
+    get:
+      tags: [Database]
+      summary: List online clients
+      operationId: getPresence
+      parameters:
+        - $ref: "#/components/parameters/NamespaceParam"
+      responses:
+        "200":
+          description: Signed-in clients by UID (null when empty)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: "#/components/schemas/PresenceEntry"
+                nullable: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+  /presence/{userUid}.json:
+    put:
+      tags: [Database]
+      summary: Publish your own presence entry
+      description: >
+        Only the signed-in user themselves may write presence/{theirUid}.
+        The app registers onDisconnect removal in addition to this write.
+      operationId: putPresence
+      parameters:
+        - $ref: "#/components/parameters/UserUidParam"
+        - $ref: "#/components/parameters/NamespaceParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresenceEntry"
+      responses:
+        "200":
+          description: Written entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresenceEntry"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+  /rooms/{hostUid}/hostUid.json:
+    get:
+      tags: [Database]
+      summary: Check whether a streamer is live
+      description: >
+        Returns the host UID string while the host is streaming and null
+        when stopped/disconnected. The host registers
+        onDisconnect().remove() on the room, so this becomes null shortly
+        after an unexpected disconnect.
+      operationId: getRoomHostStatus
+      parameters:
+        - $ref: "#/components/parameters/HostUidParam"
+        - $ref: "#/components/parameters/NamespaceParam"
+      responses:
+        "200":
+          description: Host UID when live, null when offline
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+  /rooms/{hostUid}/joinRequests.json:
+    get:
+      tags: [Database]
+      summary: List join requests for a room
+      operationId: getJoinRequests
+      parameters:
+        - $ref: "#/components/parameters/HostUidParam"
+        - $ref: "#/components/parameters/NamespaceParam"
+      responses:
+        "200":
+          description: Join requests by request ID (null when empty)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: "#/components/schemas/JoinRequest"
+                nullable: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+  /rooms/{hostUid}/joinRequests/{requestId}.json:
+    delete:
+      tags: [Database]
+      summary: Remove your own join request
+      description: A viewer may remove only its own request; the host's decision is recorded on the request before removal.
+      operationId: deleteJoinRequest
+      parameters:
+        - $ref: "#/components/parameters/HostUidParam"
+        - $ref: "#/components/parameters/RequestIdParam"
+        - $ref: "#/components/parameters/NamespaceParam"
+      responses:
+        "200":
+          description: Deleted (null body)
+          content:
+            application/json:
+              schema:
+                nullable: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+  /turn-credentials:
+    get:
+      tags: [TURN]
+      summary: Get ICE servers for WebRTC
+      description: >
+        Optional same-origin endpoint: public/turn-config.js tries this
+        first and falls back to bundled static iceServers when it is missing
+        or fails. Serve it from a Worker/custom route that keeps TURN key
+        secrets server-side; static fallback credentials expire.
+      operationId: getTurnCredentials
+      security: []
+      servers:
+        - url: /
+          description: Same origin as this docs page
+      responses:
+        "200":
+          description: ICE server list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IceServersResponse"
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: query
+      name: auth
+      description: Firebase ID token obtained from signInWithPassword
+  parameters:
+    NamespaceParam:
+      name: ns
+      in: query
+      required: false
+      description: Realtime Database namespace — emulator only (the subdomain of your databaseURL)
+      schema:
+        type: string
+    HostUidParam:
+      name: hostUid
+      in: path
+      required: true
+      description: Firebase Auth UID of the streaming host
+      schema:
+        type: string
+    UserUidParam:
+      name: userUid
+      in: path
+      required: true
+      description: Firebase Auth UID of the signed-in user (must match your token)
+      schema:
+        type: string
+    RequestIdParam:
+      name: requestId
+      in: path
+      required: true
+      description: Join request push ID under rooms/{hostUid}/joinRequests
+      schema:
+        type: string
+  responses:
+    Unauthorized:
+      description: Missing or expired ID token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RestError"
+    PermissionDenied:
+      description: Security rules denied this read/write for your UID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RestError"
+  schemas:
+    SignInRequest:
+      type: object
+      required: [email, password, returnSecureToken]
+      properties:
+        email:
+          type: string
+          format: email
+          example: test@example.com
+        password:
+          type: string
+          format: password
+        returnSecureToken:
+          type: boolean
+          example: true
+    SignInResponse:
+      type: object
+      properties:
+        idToken:
+          type: string
+          description: Pass as the `auth` query parameter on Realtime Database calls
+        localId:
+          type: string
+          description: The user's Firebase UID
+        expiresIn:
+          type: string
+          example: "3600"
+        refreshToken:
+          type: string
+        email:
+          type: string
+    AuthError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: integer
+            message:
+              type: string
+            status:
+              type: string
+    RestError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Permission denied
+    StreamDirectoryEntry:
+      type: object
+      properties:
+        uid:
+          type: string
+        name:
+          type: string
+          description: Optional display name (1-64 chars)
+        startedAt:
+          type: integer
+          format: int64
+        passwordRequired:
+          type: boolean
+    PresenceEntry:
+      type: object
+      properties:
+        uid:
+          type: string
+        name:
+          type: string
+          description: Optional display name (1-64 chars)
+        updatedAt:
+          type: integer
+          format: int64
+    JoinRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+        proof:
+          type: string
+          description: Base64 PBKDF2 proof (protected streams only; cleared by the host on decision)
+        status:
+          type: string
+          enum: [approved, denied]
+    IceServersResponse:
+      type: object
+      required: [iceServers]
+      properties:
+        iceServers:
+          type: array
+          items:
+            $ref: "#/components/schemas/IceServer"
+    IceServer:
+      type: object
+      properties:
+        urls:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        username:
+          type: string
+        credential:
+          type: string

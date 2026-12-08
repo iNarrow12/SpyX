@@ -1,0 +1,159 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "streamDirectory": {
+      ".read": "auth != null",
+      "$streamerUid": {
+        ".write": "auth != null && auth.uid === $streamerUid && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('passwordRequired').val() === root.child('rooms').child($streamerUid).child('passwordRequired').val() && root.child('rooms').child($streamerUid).child('hostUid').val() === auth.uid) || (!newData.exists() && data.child('uid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['uid', 'startedAt', 'passwordRequired'])",
+        "uid": {
+          ".validate": "newData.isString() && newData.val() === $streamerUid && newData.val().length > 0 && newData.val().length <= 128"
+        },
+        "startedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "passwordRequired": {
+          ".validate": "newData.isBoolean()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$clientUid": {
+        ".write": "auth != null && auth.uid === $clientUid",
+        ".validate": "newData.hasChildren(['uid', 'updatedAt'])",
+        "uid": {
+          ".validate": "newData.isString() && newData.val() === $clientUid && newData.val().length > 0 && newData.val().length <= 128"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "rooms": {
+      "$hostUid": {
+        ".write": "auth != null && auth.uid === data.child('hostUid').val() && !newData.exists()",
+        "hostUid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $hostUid && !data.exists() && newData.val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+        },
+        "passwordRequired": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $hostUid && auth.uid === data.parent().child('hostUid').val() && !data.exists()",
+          ".validate": "newData.isBoolean()"
+        },
+        "viewerUid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $hostUid && auth.uid === data.parent().child('hostUid').val() && (!newData.exists() || !data.exists())",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128 && newData.val() !== data.parent().child('hostUid').val()"
+        },
+        "viewerDisconnects": {
+          ".read": "auth != null && auth.uid === data.parent().child('hostUid').val()",
+          "$viewerUid": {
+            ".write": "auth != null && ((auth.uid === $viewerUid && auth.uid === data.parent().parent().child('viewerUid').val() && !data.exists() && newData.val() === true) || (auth.uid === data.parent().parent().child('hostUid').val() && !newData.exists()))",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "passwordSalt": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $hostUid && auth.uid === data.parent().child('hostUid').val() && data.parent().child('passwordRequired').val() !== false && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length === 24"
+        },
+        "createdAt": {
+          ".write": "auth != null && auth.uid === $hostUid && auth.uid === data.parent().child('hostUid').val() && !data.exists()",
+          ".validate": "newData.isNumber()"
+        },
+        "offer": {
+          ".read": "auth != null && (auth.uid === data.parent().child('hostUid').val() || auth.uid === data.parent().child('viewerUid').val())",
+          ".write": "auth != null && auth.uid === $hostUid && auth.uid === data.parent().child('hostUid').val()",
+          ".validate": "newData.hasChildren(['type', 'sdp'])",
+          "type": {
+            ".validate": "newData.isString() && newData.val() === 'offer'"
+          },
+          "sdp": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16384"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "answer": {
+          ".read": "auth != null && (auth.uid === data.parent().child('hostUid').val() || auth.uid === data.parent().child('viewerUid').val())",
+          ".write": "auth != null && (auth.uid === data.parent().child('viewerUid').val() || (!newData.exists() && auth.uid === $hostUid && auth.uid === data.parent().child('hostUid').val()))",
+          ".validate": "newData.hasChildren(['type', 'sdp'])",
+          "type": {
+            ".validate": "newData.isString() && newData.val() === 'answer'"
+          },
+          "sdp": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16384"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "joinRequests": {
+          ".read": "auth != null && auth.uid === data.parent().child('hostUid').val()",
+          "$requestId": {
+            ".read": "auth != null && (auth.uid === data.child('uid').val() || auth.uid === data.parent().parent().child('hostUid').val())",
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && newData.exists() && auth.uid === root.child('rooms').child($hostUid).child('hostUid').val()) || (data.exists() && !newData.exists() && auth.uid === data.child('uid').val()))",
+            ".validate": "!newData.exists() || (newData.hasChild('uid') && ((!data.exists() && !newData.hasChild('status') && ((root.child('rooms').child($hostUid).child('passwordRequired').val() === true && newData.hasChildren(['uid','proof'])) || (root.child('rooms').child($hostUid).child('passwordRequired').val() === false && newData.hasChildren(['uid']) && !newData.hasChild('proof')))) || (data.exists() && auth.uid === root.child('rooms').child($hostUid).child('hostUid').val() && newData.hasChildren(['uid','status']) && newData.child('uid').val() === data.child('uid').val() && !newData.hasChild('proof'))))",
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128 && (!data.exists() || newData.val() === data.parent().child('uid').val())"
+            },
+            "proof": {
+              ".validate": "newData.isString() && newData.val().length === 44 && !data.parent().exists() && root.child('rooms').child($hostUid).child('passwordRequired').val() === true"
+            },
+            "status": {
+              ".validate": "newData.isString() && (newData.val() === 'approved' || newData.val() === 'denied') && data.parent().exists() && auth.uid === root.child('rooms').child($hostUid).child('hostUid').val()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "candidates": {
+          "$senderUid": {
+            ".read": "auth != null && (auth.uid === root.child('rooms').child($hostUid).child('hostUid').val() || auth.uid === root.child('rooms').child($hostUid).child('viewerUid').val())",
+            ".write": "auth != null && auth.uid === $hostUid && !newData.exists()",
+            "$candidateId": {
+              ".write": "auth != null && auth.uid === $senderUid && (auth.uid === root.child('rooms').child($hostUid).child('hostUid').val() || auth.uid === root.child('rooms').child($hostUid).child('viewerUid').val())",
+              ".validate": "newData.hasChildren(['candidate'])",
+              "candidate": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4096"
+              },
+              "sdpMid": {
+                ".validate": "newData.isString() && newData.val().length <= 64"
+              },
+              "sdpMLineIndex": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 32"
+              },
+              "usernameFragment": {
+                ".validate": "newData.isString() && newData.val().length <= 256"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
