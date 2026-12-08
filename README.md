@@ -397,3 +397,9 @@ SPYX is an independent project and is not affiliated with or endorsed by Firebas
 ## License
 
 MIT — see [LICENSE](LICENSE). Vendored Swagger UI assets remain under their Apache-2.0 license (`public/ui/swagger-ui-LICENSE.txt`).
+
+<div align="center">
+
+© 2026 SPYX. All rights reserved.
+
+</div>
