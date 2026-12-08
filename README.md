@@ -50,7 +50,11 @@ SPYX is a static web app for sharing a live camera stream with a single viewer. 
 
 Full demo video of SPYX in action (local file — click the poster to play):
 
+<div align="center">
+
 <a href="src/Video.mp4"><img src="src/demo.gif" alt="Watch the SPYX demo video" width="720"></a>
+
+</div>
 
 ---
 
