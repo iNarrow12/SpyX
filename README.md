@@ -1,10 +1,21 @@
 <div align="center">
 
-[![Watch the SPYX demo](src/video-poster.jpg)](src/Video.mp4)
+<img src="src/demo.gif" alt="SPYX demo" width="720">
+
+[▶ Watch the full demo video](src/Video.mp4)
 
 </div>
 
 **Private one-to-one realtime camera streaming in the browser — one authenticated host, one trusted viewer, media peer-to-peer.**
+
+<div align="center">
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20RTDB%20%7C%20Hosting-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![WebRTC](https://img.shields.io/badge/WebRTC-peer--to--peer-6b5cf6?logo=webrtc&logoColor=white)](https://developer.mozilla.org/en-US/docs/WebRTC_API)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+
+</div>
 
 SPYX is a static web app for sharing a live camera stream with a single viewer. The host may protect a stream with a password, the viewer can talk back with an optional microphone, and screenshots stay local in the browser. Firebase Authentication handles accounts and Firebase Realtime Database handles presence, the stream directory, and WebRTC signaling — there is no custom media server and no custom REST API.
 
@@ -12,40 +23,27 @@ SPYX is a static web app for sharing a live camera stream with a single viewer. 
 
 ## Table of contents
 
-- [Screenshots](#screenshots)
-- [Overview](#overview)
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Quick start](#quick-start)
-- [Usage](#usage)
+- [🚀 Overview](#overview)
+- [✨ Features](#features)
+- [📋 Requirements](#requirements)
+- [📦 Installation](#installation)
+- [⚡ Quick start](#quick-start)
+- [🎛️ Usage](#usage)
   - [Studio (host)](#studio-host)
   - [Viewer](#viewer)
   - [Embed viewer](#embed-viewer)
   - [API documentation](#api-documentation)
-- [How it works](#how-it-works)
-- [Project structure](#project-structure)
-- [Component reference](#component-reference)
-- [Configuration](#configuration)
-- [Deployment](#deployment)
-- [Cleanup](#cleanup)
-- [Limitations](#limitations)
-- [Security notes](#security-notes)
-- [Troubleshooting](#troubleshooting)
-- [Credits](#credits)
-- [License](#license)
-
----
-
-## Screenshots
-
-Studio view before going live (frame from the demo video):
-
-<img src="src/video-poster.jpg" alt="SPYX Studio view" width="720">
-
-Demo video (local file — click the poster to play):
-
-<a href="src/Video.mp4"><img src="src/video-poster.jpg" alt="Watch the SPYX demo video" width="720"></a>
+- [⚙️ How it works](#how-it-works)
+- [🗂️ Project structure](#project-structure)
+- [🧩 Component reference](#component-reference)
+- [🔧 Configuration](#configuration)
+- [🚀 Deployment](#deployment)
+- [🧹 Cleanup](#cleanup)
+- [⚠️ Limitations](#limitations)
+- [🔒 Security notes](#security-notes)
+- [🛠️ Troubleshooting](#troubleshooting)
+- [🙏 Credits](#credits)
+- [📄 License](#license)
 
 ---
 
@@ -59,6 +57,21 @@ SPYX has **no custom REST server**. Its backend surface is:
 - **An embed page** (`/embed`) for showing a stream inside another site
 
 The full API documentation (module APIs, database contract, signaling payloads, embedding, custom-viewer flow, and testing tools) is published on the website as a password-protected Swagger GUI at `/api-docs` — see [API documentation](#api-documentation) under Usage.
+
+### API at a glance
+
+| Operation | Where | Access |
+| --- | --- | --- |
+| Sign in | `POST /identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=<WEB_API_KEY>` | Public (returns an ID token) |
+| List active streams | `GET /streamDirectory.json` | Signed-in (`auth` query param) |
+| List online clients | `GET /presence.json` | Signed-in |
+| Publish presence | `PUT /presence/{userUid}.json` | Own UID only |
+| Streamer-live check | `GET /rooms/{hostUid}/hostUid.json` | Signed-in |
+| Join requests | `GET/DELETE /rooms/{hostUid}/joinRequests[/{requestId}].json` | Host reads; viewer deletes own |
+| ICE servers | `GET /turn-credentials` | Public if deployed; app falls back to bundled servers |
+
+> [!NOTE]
+> Full interactive docs (schemas, payload examples, Try-it-out) live at **`/api-docs`** on the deployed site — publicly reachable, password-protected in the browser (ask a maintainer). The spec itself is `public/ui/openapi.yaml`, and ready-made emulator requests are in `postman/api-collection.json`. Against production, treat these as read-only examples; do writes only against the local emulator.
 
 ---
 
@@ -193,7 +206,7 @@ SPYX/
 ├── postman/
 │   └── api-collection.json     # Emulator API requests (Postman/Thunder Client)
 ├── src/
-│   ├── video-poster.jpg        # Demo video poster frame (README header)
+│   ├── demo.gif                # Animated demo (README header, from Video.mp4)
 │   └── Video.mp4               # Demo video
 ├── tests/
 │   └── stream-directory-rules.js
@@ -224,39 +237,52 @@ There are no Cloud Functions, custom server routes, TypeScript build, or bundler
 
 ### `public/firebase.js` + `firebase-config.js`
 
-Exports `app`, `auth`, `database`, and `isFirebaseConfigured` (detects the placeholder config). On `localhost`/`127.0.0.1` it connects Auth to `127.0.0.1:9099` and Database to `127.0.0.1:9000`; elsewhere it uses production config.
+Exports `app`, `auth`, `database`, and `isFirebaseConfigured`. The config file holds your Firebase web settings (placeholder values by default — the app shows a setup notice until you fill them in). On `localhost`/`127.0.0.1` the SDK connects to the local Auth (9099) and Database (9000) emulators; elsewhere it uses production.
 
-### `public/cam.js`
+### `public/cam.js` — camera
 
-`startCameraPreview`, `createCameraVideoStream` (cloned camera track for the viewer), `addCameraTracks`, `stopCameraStream`. Do not reintroduce a canvas capture stream — browsers pause canvas repaint while the tab is hidden, which froze viewers on a black frame.
+- `startCameraPreview(videoElement)` — video-only `getUserMedia` into the preview element
+- `createCameraVideoStream(videoElement)` — cloned copy of the live camera track for the viewer
+- `addCameraTracks(connection, stream)` / `stopCameraStream(stream, videoElement?)`
 
-### `public/mic.js`
+The outgoing track is the camera's own cloned track at native resolution (the viewer letterboxes it). Never replace this with a canvas capture stream: browsers stop repainting canvases while the tab is hidden, which froze viewers on a black frame.
 
-`requestMicrophoneStream`, `prepareToReceiveMicrophone`, `configureMicrophoneAnswer`, `setMicrophoneEnabled`, `stopMicrophoneStream`, `playRemoteMicrophone`, `stopRemoteMicrophone`.
+### `public/mic.js` — microphone talkback
 
-### `public/session-password.js` + `public/turn-config.js`
+- `requestMicrophoneStream()` — audio-only access (denial is fine; watching still works)
+- `prepareToReceiveMicrophone(connection)` / `configureMicrophoneAnswer(connection, stream?)` — recvonly transceiver that becomes sendonly with a mic track, inactive without
+- `setMicrophoneEnabled`, `stopMicrophoneStream`, `playRemoteMicrophone`, `stopRemoteMicrophone`
 
-Salt creation and PBKDF2 proof derivation (Web Crypto, secure context required); ICE server loading with `/turn-credentials` first and static fallback (see Configuration).
+### `public/session-password.js` — stream passwords
 
-### `public/ui/auth-ui.js`
+`createSessionPasswordSalt()` (16 random bytes, Base64) and `deriveSessionPasswordProof(password, salt)` (PBKDF2-HMAC-SHA256, 150k iterations). Secure context required; the plaintext password is never stored or sent.
 
-`setupAuth(onSignedIn, onBeforeSignOut)` — shared sign-in form, account creation, sign-out, the in-app **Refresh app** button, and the auth-state listener. Usernames (3–24 chars, `[A-Za-z0-9][A-Za-z0-9_-]{2,23}`) map to alias emails under `accounts.example.com`; real emails also work for existing accounts. No password-reset flow.
+### `public/turn-config.js` — ICE servers
 
-### `public/ui/directory.js` + `presence.js`
+`TURN_CREDENTIALS_ENDPOINT` (`/turn-credentials`), `iceServers` (static fallback), and async `getIceServers()` which tries the endpoint first. Used by the host, viewer, and embed pages — see [Configuration](#configuration) for refreshing expired TURN credentials.
 
-`subscribeClientDirectory` merges `streamDirectory` and `presence` into one sorted Clients list; `buildClientRow` renders a row with Connect enabled only for watchable streamers; `startPresence` publishes/cleans up `presence/{uid}`.
+### `public/ui/auth-ui.js` — accounts
 
-### `public/ui/panel-tabs.js` + `shots.js`
+`setupAuth(onSignedIn, onBeforeSignOut)` wires the shared sign-in form, account creation, sign-out, auth-state listener, and the **Refresh app** button (refetches the page + main assets with cache reload, keeping the session). Usernames are 3–24 chars (`[A-Za-z0-9][A-Za-z0-9_-]{2,23}`) mapped to alias emails under `accounts.example.com`; real emails also work for existing accounts. No password-reset flow.
 
-`mountPanelTabs` switches Clients/Screenshots (the tab marked `is-active` in markup wins initially). `shots.js` stores captures in IndexedDB only — `captureVideoFrame`, `saveVideoShot`, `listShots`, `getShot`, `deleteShot`, `clearShots`, `formatShotTime`, `openShotInNewTab`, `mountShotGallery`. The viewer page is a real page (`/ui/shot.html`) because blob pages cannot load the external stylesheet under the site CSP.
+### `public/ui/directory.js` + `presence.js` — who’s online
 
-### `public/ui/liquid-glass.js`
+`subscribeClientDirectory({ onUpdate, onError })` merges `streamDirectory` (only while streaming) with `presence` (every signed-in client) into one sorted list and returns an unsubscribe function. `buildClientRow(entry, options)` renders a panel row (avatar, name, role tag, UID, Connect enabled only for watchable streamers). `startPresence(uid, name)` publishes `presence/{uid}` with `onDisconnect` cleanup and returns a stop function for sign-out.
 
-No exports. Enhances glass elements with a canvas-generated displacement-map refraction filter plus a specular rim layer, regenerated on resize; also wires the Settings “Bump corners” toggle. Purely visual, with a plain-blur fallback.
+### `public/ui/panel-tabs.js` + `shots.js` — tabs and screenshots
+
+`mountPanelTabs({ tabs, panels })` switches Clients/Screenshots (the tab marked `is-active` in markup wins initially). `shots.js` stores captures in IndexedDB — never uploaded: `captureVideoFrame`, `saveVideoShot`, `listShots`, `getShot`, `deleteShot`, `clearShots`, `openShotInNewTab`, `mountShotGallery` (returns `{ refresh }`). The full-window viewer is a real page (`/ui/shot.html`) because blob pages cannot load the external stylesheet under the site CSP.
+
+### `public/ui/liquid-glass.js` — visual effects
+
+No exports. Adds real refraction to glass elements (canvas displacement map + SVG backdrop filter + specular rim layer, regenerated on resize) and wires the Settings “Bump corners” toggle (`liquid-bump-enabled` in `localStorage`). Purely visual, with a plain-blur fallback.
 
 ### Page controllers
 
-`sender.js` (host), `viewer.js` (viewer), and `embed.js` (fixed-host embed) bind controls and own the WebRTC state machines; they export nothing. `api-docs.js` is only the docs password gate + Swagger initializer.
+- `sender.js` — Studio host: camera preview, room/directory publishing, join approvals, offer/ICE, viewer-talkback playback. No exports.
+- `viewer.js` — Viewer: directory browsing, join requests, answer/ICE, mic talkback, disconnect cleanup. No exports.
+- `embed.js` — fixed-host embeddable viewer (`/embed?host=…&autoconnect=1`). No exports.
+- `api-docs.js` — password gate + Swagger UI initializer for `/api-docs`. No exports.
 
 ---
 
