@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="src/demo.gif" alt="SPYX demo" width="720">
-
-[▶ Watch the full demo video](src/Video.mp4)
+<!-- TODO: add header image here (e.g. src/logo.png) -->
 
 </div>
 
@@ -23,6 +21,7 @@ SPYX is a static web app for sharing a live camera stream with a single viewer. 
 
 ## Table of contents
 
+- [🎬 Video](#video)
 - [🚀 Overview](#overview)
 - [✨ Features](#features)
 - [📋 Requirements](#requirements)
@@ -44,6 +43,14 @@ SPYX is a static web app for sharing a live camera stream with a single viewer. 
 - [🛠️ Troubleshooting](#troubleshooting)
 - [🙏 Credits](#credits)
 - [📄 License](#license)
+
+---
+
+## Video
+
+Full demo video of SPYX in action (local file — click the poster to play):
+
+<a href="src/Video.mp4"><img src="src/demo.gif" alt="Watch the SPYX demo video" width="720"></a>
 
 ---
 
@@ -206,7 +213,7 @@ SPYX/
 ├── postman/
 │   └── api-collection.json     # Emulator API requests (Postman/Thunder Client)
 ├── src/
-│   ├── demo.gif                # Animated demo (README header, from Video.mp4)
+│   ├── demo.gif                # Animated demo preview (from Video.mp4)
 │   └── Video.mp4               # Demo video
 ├── tests/
 │   └── stream-directory-rules.js
